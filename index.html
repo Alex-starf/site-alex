@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alex Yang</title>
+<meta name="claude:search" content="Site personnel d'Alex Yang, collégien en 3ème à Sceaux. Présente son parcours scolaire, ses années de tennis de table, de badminton et de piano, ses langues et un contact. Un petit clavier de piano jouable est intégré à la page. Portfolio ou CV en ligne d'un élève de collège.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one long page, left-aligned editorial column; hero name huge, a playable piano keyboard as the signature moment */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14283f; --muted:#56677a; --line:#d8e0e9;
+  --accent:#e8a33d; --accent-ink:#14283f; --deep:#16324f; --deep-ink:#eaf1f8;
+  --key:#ffffff; --key-black:#14283f;
+  --display:'Bricolage Grotesque','Trebuchet MS',sans-serif; --body:'DM Sans','Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1b2b; --surface:#152a41; --ink:#eaf1f8; --muted:#9fb3c7; --line:#27425d;
+  --accent:#f0b254; --accent-ink:#14283f; --deep:#0a1522; --deep-ink:#eaf1f8;
+  --key:#eaf1f8; --key-black:#0a1522; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1b2b; --surface:#152a41; --ink:#eaf1f8; --muted:#9fb3c7; --line:#27425d;
+  --accent:#f0b254; --accent-ink:#14283f; --deep:#0a1522; --deep-ink:#eaf1f8;
+  --key:#eaf1f8; --key-black:#0a1522; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+.w{max-width:1040px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+nav b{font-family:var(--display);font-weight:800;font-size:20px}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:15px;font-weight:500;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--ink)}
+.hero{background:var(--deep);color:var(--deep-ink)}
+.hero .w{padding-block:72px 0}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 18px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(64px,15vw,168px);line-height:.88;margin:0;letter-spacing:-.03em;text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{max-width:34ch;font-size:clamp(19px,2.4vw,24px);line-height:1.45;margin:28px 0 0;color:var(--deep-ink)}
+.lead em{font-style:normal;color:var(--accent)}
+.piano{margin-top:56px;display:flex;position:relative;height:150px;max-width:640px;user-select:none;-webkit-user-select:none}
+.piano button{all:unset;box-sizing:border-box;cursor:pointer}
+.wk{flex:1;background:var(--key);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12px;color:var(--muted);transition:transform .08s,background .08s}
+.wk:active,.wk.on{background:var(--accent);color:var(--accent-ink);transform:translateY(3px)}
+.bk{position:absolute;top:0;width:7%;height:62%;background:var(--key-black);border-radius:0 0 6px 6px;z-index:2;border:1px solid rgba(255,255,255,.18);border-top:0;transition:transform .08s,background .08s}
+.bk:active,.bk.on{background:var(--accent);transform:translateY(3px)}
+.hint{font-size:14px;color:var(--muted);margin:12px 0 0;padding-bottom:36px}
+.hero .hint{color:#9fb6cc}
+section{padding-block:80px}
+section+section{border-top:1px solid var(--line)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 36px;letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.cols>*{min-width:0}
+p{margin:0 0 16px;max-width:62ch}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts li span:first-child{color:var(--muted)}.facts li span:last-child{font-weight:700;text-align:right}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 36px 28px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-10px;top:7px;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.tl li.now::before{background:var(--accent)}
+.tl time{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+html:not([data-theme="dark"]) .tl time{color:#a86a0a}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .tl time{color:var(--accent)}}
+.tl h3{font-family:var(--display);font-size:24px;margin:2px 0 2px}
+.tl p{color:var(--muted);margin:0}
+.bars{display:grid;gap:22px;max-width:760px}
+.bar .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.bar h3{font-family:var(--display);font-size:24px;margin:0}
+.bar .t span{font-weight:700;font-variant-numeric:tabular-nums}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.track i{height:14px;border-radius:7px;background:var(--line)}
+.track i.f{background:var(--accent)}
+.scale{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;color:var(--muted);margin-top:6px}
+.scale span:nth-child(2){text-align:center}.scale span:nth-child(3){text-align:right}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.lang{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
+.lang b{display:block;font-family:var(--display);font-size:28px}
+.lang span{color:var(--muted);font-size:15px}
+.contact{background:var(--deep);color:var(--deep-ink)}
+.contact h2{color:var(--deep-ink)}
+.mail{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mail code{font-family:var(--display);font-weight:700;font-size:clamp(20px,4vw,32px);word-break:break-all}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+footer{background:var(--deep);color:#9fb6cc;font-size:14px;padding-block:28px}
+@media (max-width:720px){.cols{grid-template-columns:1fr;gap:32px}section{padding-block:56px}nav ul{gap:14px;font-size:14px}nav b{display:none}.hero .w{padding-top:48px}.piano{height:120px}.wk{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="w"><b>AY</b>
+<ul><li><a href="#apropos">À propos</a></li><li><a href="#parcours">Parcours</a></li><li><a href="#passions">Passions</a></li><li><a href="#langues">Langues</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
+
+<header class="hero"><div class="w">
+<p class="eyebrow">Collégien · 3ème · Sceaux</p>
+<h1>Alex <span>Yang</span></h1>
+<p class="lead">Je joue du <em>piano</em>, je smashe au <em>badminton</em> et je fais tourner la balle au <em>tennis de table</em>.</p>
+<div class="piano" id="piano" role="group" aria-label="Clavier de piano"></div>
+<p class="hint">Essaie le clavier : clique sur les touches ou utilise les lettres A à K du clavier.</p>
+</div></header>
+
+<section id="apropos"><div class="w cols">
+<div><h2>À propos</h2>
+<p>Je suis élève de 3ème au collège Lakanal, à Sceaux. J’aime le sport et la musique, et j’ai appris avec eux à être régulier, concentré et à jouer en équipe.</p>
+<p>Au collège, j’étudie l’anglais et l’espagnol.</p></div>
+<ul class="facts" aria-label="En bref">
+<li><span>Classe</span><span>3ème</span></li>
+<li><span>Collège</span><span>Lakanal, Sceaux</span></li>
+<li><span>Langues</span><span>Anglais, espagnol</span></li>
+<li><span>Sports</span><span>Tennis de table, badminton</span></li>
+<li><span>Musique</span><span>Piano</span></li></ul>
+</div></section>
+
+<section id="parcours"><div class="w">
+<h2>Mon parcours scolaire</h2>
+<ol class="tl">
+<li class="now"><time>2023 – aujourd’hui</time><h3>Collège Lakanal</h3><p>Sceaux · de la 6ème à la 3ème</p></li>
+<li><time>2022 – 2023</time><h3>École des Blagis</h3><p>Sceaux · CM2</p></li>
+<li><time>2018 – 2022</time><h3>École Ormesson</h3><p>Paris · du CP au CM1</p></li>
+</ol></div></section>
+
+<section id="passions"><div class="w">
+<h2>Mes passions</h2>
+<div class="bars">
+<div class="bar"><div class="t"><h3>Tennis de table</h3><span>3 ans</span></div><div class="track"><i class="f"></i><i class="f"></i><i class="f"></i></div></div>
+<div class="bar"><div class="t"><h3>Piano</h3><span>2 ans</span></div><div class="track"><i class="f"></i><i class="f"></i><i></i></div></div>
+<div class="bar"><div class="t"><h3>Badminton</h3><span>1 an</span></div><div class="track"><i class="f"></i><i></i><i></i></div></div>
+<div class="scale" aria-hidden="true"><span>1 an</span><span>2 ans</span><span>3 ans</span></div>
+</div></div></section>
+
+<section id="langues"><div class="w">
+<h2>Langues</h2>
+<div class="langs">
+<div class="lang"><b>Anglais</b><span>Étudié au collège</span></div>
+<div class="lang"><b>Espagnol</b><span>Étudié au collège</span></div>
+</div></div></section>
+
+<section id="contact" class="contact"><div class="w">
+<h2>Contact</h2>
+<div class="mail"><code id="mail">xianyong@gmail.com</code><button class="btn" id="copy" type="button">Copier l’adresse</button></div>
+</div></section>
+<footer><div class="w">© 2026 Alex Yang</div></footer>
+
+<script>
+(function(){
+  var notes=[['Do',261.63,'a'],['Ré',293.66,'s'],['Mi',329.63,'d'],['Fa',349.23,'f'],['Sol',392.0,'g'],['La',440.0,'h'],['Si',493.88,'j'],['Do',523.25,'k']];
+  var blacks=[[0,277.18,'w'],[1,311.13,'e'],[3,369.99,'t'],[4,415.3,'y'],[5,466.16,'u']];
+  var p=document.getElementById('piano'),ctx=null,keys={};
+  function play(f){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.5)}catch(e){}}
+  function flash(el){el.classList.add('on');setTimeout(function(){el.classList.remove('on')},140)}
+  function hit(el,f){play(f);flash(el)}
+  notes.forEach(function(n){var b=document.createElement('button');b.className='wk';b.type='button';b.textContent=n[0];b.setAttribute('aria-label',n[0]);
+    b.addEventListener('pointerdown',function(){hit(b,n[1])});keys[n[2]]=[b,n[1]];p.appendChild(b)});
+  blacks.forEach(function(n){var b=document.createElement('button');b.className='bk';b.type='button';b.setAttribute('aria-label',n[0]+' dièse');
+    b.style.left='calc('+((n[0]+1)*12.5)+'% - 3.5%)';b.addEventListener('pointerdown',function(){hit(b,n[1])});keys[n[2]]=[b,n[1]];p.appendChild(b)});
+  document.addEventListener('keydown',function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;var k=keys[e.key.toLowerCase()];if(k)hit(k[0],k[1])});
+  var c=document.getElementById('copy');
+  c.addEventListener('click',function(){var m=document.getElementById('mail');
+    function ok(){c.textContent='Adresse copiée'}
+    function sel(){var r=document.createRange();r.selectNodeContents(m);var s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent='Adresse sélectionnée'}
+    try{navigator.clipboard.writeText(m.textContent).then(ok,sel)}catch(e){sel()}});
+})();
+</script>
+
+</body>
+</html>
