@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Le compte est bon : faites 24 avec quatre nombres et les quatre opérations. Quatre niveaux de difficulté.">
+<title>Le compte est 24</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered column; four big number cards, operator row, status line. Dark, amber accent to match the site. */
+:root{--bg:#0e1b2b;--panel:#152a41;--ink:#eaf1f8;--muted:#9fb3c7;--line:#27425d;--accent:#f0b254;--accent-ink:#14283f;--ok:#7bd88f;--bad:#ff7a7a;
+--display:'Bricolage Grotesque','Trebuchet MS',sans-serif;--body:'DM Sans','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.app{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:30px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+a{color:var(--muted);font-size:14px}
+.lvl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lvl button{font:inherit;font-weight:700;font-size:14px;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 4px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lvl small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.stats small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stats b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{font-family:var(--display);font-weight:800;font-size:clamp(40px,12vw,60px);min-height:104px;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px;cursor:pointer;transition:transform .1s,border-color .1s;display:flex;align-items:center;justify-content:center;padding:0 8px;word-break:break-all}
+.card:hover{border-color:var(--muted)}
+.card.sel{border-color:var(--accent);background:#1d3a57;transform:translateY(-3px)}
+.card.new{animation:pop .25s}
+.card:disabled{opacity:.35;cursor:default}
+@keyframes pop{from{transform:scale(.85)}to{transform:scale(1)}}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.op{font:inherit;font-weight:800;font-size:28px;background:var(--panel);color:var(--accent);border:2px solid var(--line);border-radius:14px;min-height:60px;cursor:pointer}
+.op.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.msg{min-height:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.msg.ok{border-color:var(--ok)}.msg.bad{border-color:var(--bad)}
+.hist{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);min-height:24px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{font:inherit;font-weight:700;border-radius:999px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 auto}
+.row .main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.how{font-size:14px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Le compte est <span>24</span></h1><a href="index.html">← Retour au site</a></header>
+
+<div class="lvl" id="lvl" role="group" aria-label="Difficulté">
+  <button type="button" data-l="0" aria-pressed="true">Facile<small>petits nombres</small></button>
+  <button type="button" data-l="1" aria-pressed="false">Moyen<small>1 à 9</small></button>
+  <button type="button" data-l="2" aria-pressed="false">Difficile<small>1 à 13</small></button>
+  <button type="button" data-l="3" aria-pressed="false">Expert<small>avec fractions</small></button>
+</div>
+
+<div class="stats">
+  <div><small>Score</small><b id="score">0</b></div>
+  <div><small>Série</small><b id="streak">0</b></div>
+  <div><small>Temps</small><b id="time">0 s</b></div>
+</div>
+
+<div class="cards" id="cards" aria-label="Nombres"></div>
+<div class="ops" id="ops" role="group" aria-label="Opérations">
+  <button class="op" type="button" data-o="+" aria-label="plus">+</button>
+  <button class="op" type="button" data-o="-" aria-label="moins">−</button>
+  <button class="op" type="button" data-o="*" aria-label="fois">×</button>
+  <button class="op" type="button" data-o="/" aria-label="divisé par">÷</button>
+</div>
+
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<ul class="hist" id="hist" aria-label="Calculs faits"></ul>
+
+<div class="row">
+  <button type="button" id="undo">Annuler</button>
+  <button type="button" id="reset">Recommencer</button>
+  <button type="button" id="hint">Indice</button>
+  <button type="button" id="solve">Solution</button>
+  <button type="button" id="next" class="main">Nouveau tirage</button>
+</div>
+<p class="how">Choisis un nombre, une opération, puis un deuxième nombre. Le résultat remplace les deux. Arrive à 24 avec les quatre nombres. Chaque nombre sert une fois.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var SYM={'+':'+','-':'−','*':'×','/':'÷'};
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+  function fr(n,d){if(d<0){n=-n;d=-d}var g=gcd(n,d);return[n/g,d/g]}
+  function app(op,a,b){
+    if(op==='+')return fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+    if(op==='-')return fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);
+    if(op==='*')return fr(a[0]*b[0],a[1]*b[1]);
+    if(b[0]===0)return null;return fr(a[0]*b[1],a[1]*b[0]);
+  }
+  function show(f){return f[1]===1?String(f[0]):f[0]+'/'+f[1]}
+  /* Solver: items are {v:[n,d], e:string}. Returns set of distinct solutions (commutative operands sorted). */
+  function solve(items,frac,out,limit){
+    if(items.length===1){if(items[0].v[0]===24*items[0].v[1]&&items[0].v[1]===1)out[items[0].e]=1;return}
+    for(var i=0;i<items.length;i++)for(var j=0;j<items.length;j++){if(i===j)continue;
+      var rest=items.filter(function(_,k){return k!==i&&k!==j});
+      ['+','-','*','/'].forEach(function(op){
+        if((op==='+'||op==='*')&&i>j)return;
+        var v=app(op,items[i].v,items[j].v);if(!v)return;if(!frac&&v[1]!==1)return;
+        var a=items[i].e,b=items[j].e;if(op==='+'||op==='*'){if(a>b){var t=a;a=b;b=t}}
+        solve(rest.concat([{v:v,e:'('+a+op+b+')'}]),frac,out);
+      });
+    }
+  }
+  function sols(nums,frac){var out={};solve(nums.map(function(n){return{v:[n,1],e:String(n)}}),frac,out);return Object.keys(out)}
+  var LEVELS=[
+    {max:6,pts:10,ok:function(i,a){return i>=6}},
+    {max:9,pts:20,ok:function(i,a){return i>=3&&i<=8}},
+    {max:13,pts:35,ok:function(i,a){return i>=1&&i<=3}},
+    {max:13,pts:60,ok:function(i,a){return i===0&&a>=1}}
+  ];
+  function draw(level){var L=LEVELS[level];
+    for(var t=0;t<4000;t++){var n=[];for(var k=0;k<4;k++)n.push(1+Math.floor(Math.random()*L.max));
+      var s=sols(n,false);var a=level===3?sols(n,true).length:s.length;
+      if(L.ok(s.length,a))return n}
+    return [3,3,8,8];
+  }
+  var level=0,start=[],cards,hist,sel=-1,op=null,score=0,streak=0,t0=0,tick=null,done=false;
+  try{var b=+localStorage.getItem('vingtquatre-score');if(b)score=b}catch(e){}
+  function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
+  function render(newId){
+    var box=$('cards');box.innerHTML='';
+    cards.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.className='card'+(i===sel?' sel':'')+(c.id===newId?' new':'');
+      b.textContent=show(c.v);b.disabled=done;b.setAttribute('aria-label','Nombre '+show(c.v));
+      b.addEventListener('click',function(){pick(i)});box.appendChild(b)});
+    document.querySelectorAll('.op').forEach(function(o){o.classList.toggle('sel',o.dataset.o===op)});
+    $('hist').innerHTML=hist.map(function(h){return'<li>'+h.t+'</li>'}).join('');
+    $('score').textContent=score;$('streak').textContent=streak;
+  }
+  var uid=0;
+  function newGame(){
+    start=draw(level);load(start);t0=Date.now();clearInterval(tick);
+    tick=setInterval(function(){if(!done)$('time').textContent=Math.floor((Date.now()-t0)/1000)+' s'},500);$('time').textContent='0 s';
+  }
+  function load(n){cards=n.map(function(v){return{v:[v,1],id:++uid}});hist=[];sel=-1;op=null;done=false;msg('Fais 24 avec ces quatre nombres.');render()}
+  function pick(i){
+    if(done)return;
+    if(sel===-1){sel=i;render();return}
+    if(sel===i){sel=-1;op=null;render();return}
+    if(!op){sel=i;render();msg('Choisis maintenant une opération.');return}
+    var a=cards[sel],b=cards[i],r=app(op,a.v,b.v);
+    if(!r){msg('Division par zéro impossible.','bad');return}
+    var line=show(a.v)+' '+SYM[op]+' '+show(b.v)+' = '+show(r);
+    hist.push({t:line,snap:cards.map(function(c){return c}),});
+    var keep=cards.filter(function(_,k){return k!==sel&&k!==i});var nc={v:r,id:++uid};
+    cards=keep.concat([nc]);sel=-1;op=null;check(nc.id)
+  }
+  function check(newId){
+    if(cards.length===1){
+      if(cards[0].v[0]===24&&cards[0].v[1]===1){win()}else{msg('Tu obtiens '+show(cards[0].v)+', pas 24. Annule ou recommence.','bad');render(newId)}
+    }else{msg('Continue.');render(newId)}
+  }
+  function win(){done=true;var sec=Math.floor((Date.now()-t0)/1000);var gain=LEVELS[level].pts+Math.max(0,30-sec);score+=gain;streak++;
+    try{localStorage.setItem('vingtquatre-score',score)}catch(e){}
+    msg('Bravo ! 24 en '+sec+' s. +'+gain+' points.','ok');render();
+  }
+  $('lvl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;level=+b.dataset.l;
+    document.querySelectorAll('#lvl button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});streak=0;newGame()});
+  document.querySelectorAll('.op').forEach(function(o){o.addEventListener('click',function(){if(done||sel===-1){msg('Choisis d’abord un nombre.');return}op=op===o.dataset.o?null:o.dataset.o;render()})});
+  $('undo').addEventListener('click',function(){if(!hist.length)return;var h=hist.pop();cards=h.snap;done=false;sel=-1;op=null;msg('Calcul annulé.');render()});
+  $('reset').addEventListener('click',function(){load(start);if(done===false)msg('On repart du début.')});
+  $('next').addEventListener('click',function(){if(!done&&cards.length>0&&hist.length<3)streak=0;newGame()});
+  function current(){return cards.map(function(c){return c.v})}
+  function solveNow(){
+    var items=cards.map(function(c){return{v:c.v,e:show(c.v)}}),out={};solve(items,true,out);return Object.keys(out)
+  }
+  $('hint').addEventListener('click',function(){if(done)return;var s=solveNow();
+    if(!s.length){msg('Plus de solution depuis cette position : annule un calcul.','bad');return}
+    var e=s[0],m=e.match(/\(([^()]+)\)/);streak=0;msg('Indice : commence par '+m[1].replace(/([+\-*/])/g,function(x){return' '+SYM[x]+' '}).replace(/ − /,' − ')+'.');render()});
+  $('solve').addEventListener('click',function(){if(done)return;var s=solveNow();streak=0;
+    if(!s.length){msg('Plus de solution depuis cette position : annule un calcul.','bad');return}
+    msg('Une solution : '+s[0].replace(/[+\-*/]/g,function(x){return' '+SYM[x]+' '})+' = 24');done=true;render()});
+  window.__t={sols:sols,draw:draw};
+  newGame();
+})();
+</script>
+</body>
+</html>
