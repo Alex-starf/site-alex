@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mon coach d'écriture française : relis ton texte, repère les fautes courantes, révise les astuces et entraîne-toi.">
+<title>Mon coach d’écriture française</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: header, three tabs (Relire / Astuces / S'entraîner), one panel visible at a time. */
+:root{--bg:#10202f;--panel:#17304a;--panel2:#1d3a58;--ink:#eef3f8;--muted:#a6b8ca;--line:#2c4a69;--accent:#f0b254;--accent-ink:#14283f;
+--err:#ff8a7a;--sty:#f0b254;--tip:#7cc4ff;--ok:#7ddc9b;
+--display:'Bricolage Grotesque','Trebuchet MS',sans-serif;--body:'DM Sans','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.app{max-width:860px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-family:var(--display);font-weight:800;font-size:30px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+a{color:var(--muted);font-size:14px}
+.lead{color:var(--muted);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.panel[hidden]{display:none}
+textarea{width:100%;min-height:210px;resize:vertical;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:17px;line-height:1.6}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.btn{font:inherit;font-family:var(--display);font-weight:800;font-size:17px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:15px;padding:9px 16px}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.stats small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stats b{font-family:var(--display);font-size:20px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.verdict.good{border-left-color:var(--ok)}
+.view{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;margin:0 0 14px}
+mark{background:none;color:inherit;border-bottom:3px solid;border-radius:2px;padding:0 1px}
+mark.err{border-color:var(--err);background:rgba(255,138,122,.14)}
+mark.sty{border-color:var(--sty);background:rgba(240,178,84,.12)}
+h3{font-family:var(--display);font-size:20px;margin:18px 0 8px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:1px 9px;margin-right:8px}
+.tag.err{background:var(--err);color:#3a0f09}.tag.sty{background:var(--sty);color:#3a2605}.tag.tip{background:var(--tip);color:#06253d}
+.list q{font-style:normal;color:var(--accent);font-weight:700;quotes:none}
+.list p{margin:4px 0 0;color:var(--muted)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0}
+summary{cursor:pointer;font-weight:700;padding:12px 14px;font-family:var(--display);font-size:18px}
+details .in{padding:0 14px 12px;color:var(--ink)}
+details .in p{margin:0 0 8px}
+.ex{color:var(--muted);font-style:italic}
+.trick{background:var(--panel2);border-radius:8px;padding:8px 12px;margin:0 0 8px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.q .n{color:var(--muted);font-size:14px;margin:0 0 6px}
+.q .s{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 12px;line-height:1.3}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts button{font:inherit;font-weight:700;font-size:18px;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 20px;cursor:pointer;min-width:90px}
+.opts button.good{border-color:var(--ok);background:rgba(125,220,155,.18)}
+.opts button.bad{border-color:var(--err);background:rgba(255,138,122,.18)}
+.fb{margin:12px 0 0;color:var(--muted)}
+.fb b{color:var(--ink)}
+.res{text-align:center;padding:20px}
+.res .big{font-family:var(--display);font-weight:800;font-size:44px;color:var(--accent)}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Mon coach d’écriture <span>française</span></h1><a href="index.html">← Retour au site</a></header>
+<p class="lead">Écris ou colle ton texte : le coach repère les fautes courantes, te dit pourquoi, et te propose des astuces pour progresser. Tout se passe dans ton navigateur, rien n’est envoyé.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">Relire mon texte</button>
+  <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2">Astuces</button>
+  <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3">S’entraîner</button>
+</div>
+
+<section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+  <label for="txt" class="lead" style="display:block;margin-bottom:6px">Ton texte</label>
+  <textarea id="txt" spellcheck="false" placeholder="Exemple : Hier, je suis aller a la piscine avec mes amis. Ils mange des glaces et ils joue au foot. Aujourdhui je vais a l'école..."></textarea>
+  <div class="row"><button class="btn" id="go" type="button">Relire mon texte</button><button class="btn sec" id="clr" type="button">Effacer</button><button class="btn sec" id="ex" type="button">Essayer un exemple</button><span class="count" id="cnt">0 mot</span></div>
+  <div id="out" hidden>
+    <div class="stats"><div><small>Mots</small><b id="sw">0</b></div><div><small>Phrases</small><b id="ss">0</b></div><div><small>Mots / phrase</small><b id="sa">0</b></div><div><small>À corriger</small><b id="se">0</b></div></div>
+    <p class="verdict" id="vd"></p>
+    <h3>Ton texte relu</h3>
+    <p class="lead" style="margin:0 0 8px"><mark class="err">Rouge</mark> : faute probable. <mark class="sty">Jaune</mark> : style à améliorer.</p>
+    <div class="view" id="view"></div>
+    <h3>Les remarques du coach</h3>
+    <ul class="list" id="fl"></ul>
+    <div id="hw"></div>
+  </div>
+</section>
+
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <p class="lead">Les pièges qui reviennent tout le temps, avec le test à faire dans ta tête.</p>
+  <div id="tips"></div>
+</section>
+
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <p class="lead">Dix questions tirées au hasard. Choisis la bonne réponse, le coach t’explique à chaque fois.</p>
+  <div id="quiz"></div>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* ---- tabs ---- */
+  var tabs=[1,2,3];
+  tabs.forEach(function(n){$('t'+n).addEventListener('click',function(){tabs.forEach(function(m){var on=m===n;$('t'+m).setAttribute('aria-selected',on);$('p'+m).hidden=!on});if(n===3&&!$('quiz').children.length)newQuiz()})});
+
+  /* ---- checker ---- */
+  var L='(?<![\\p{L}])',E='(?![\\p{L}])';
+  var typos={'aujourdhui':'aujourd’hui','parceque':'parce que','beaucoups':'beaucoup','quand meme':'quand même','peut etre':'peut-être','a cause':'à cause','tout a coup':'tout à coup','au faite':'au fait','quelque soit':'quel que soit','dailleurs':'d’ailleurs','dabord':'d’abord','apres':'après','deja':'déjà','tres':'très','voila':'voilà','ecole':'école','college':'collège','plutot':'plutôt','meme':'même','a peu pres':'à peu près','la plus part':'la plupart','tout les':'tous les','tout mes':'tous mes','tout ses':'tous ses','quelque fois':'quelquefois','sa va':'ça va','jai':'j’ai','cest':'c’est','pret':'prêt','fete':'fête','foret':'forêt','probleme':'problème','evidamment':'évidemment','a bientot':'à bientôt','apres midi':'après-midi','c\'est a dire':'c’est-à-dire','de plus en plus':null};
+  delete typos['de plus en plus'];
+  var typoKeys=Object.keys(typos).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'[ ]')});
+  var typoRe=new RegExp(L+'('+typoKeys.join('|')+')'+E,'giu');
+  var pleo=[['monter en haut','monter'],['descendre en bas','descendre'],['sortir dehors','sortir'],['reculer en arrière','reculer'],['au jour d’aujourd’hui','aujourd’hui'],['au jour d\'aujourd\'hui','aujourd’hui'],['s’avérer faux','être faux'],['prévoir à l’avance','prévoir'],['voire même','voire'],['malgré que','bien que']];
+  var verbs3={mange:'mangent',joue:'jouent',regarde:'regardent',parle:'parlent',aime:'aiment',travaille:'travaillent',habite:'habitent',adore:'adorent',chante:'chantent',danse:'dansent',cherche:'cherchent',trouve:'trouvent',donne:'donnent',passe:'passent',reste:'restent',arrive:'arrivent',commence:'commencent',pense:'pensent',marche:'marchent',rentre:'rentrent'};
+  var verbs2={};Object.keys(verbs3).forEach(function(k){verbs2[k]=k+'s'});
+  var infs='mang|jou|parl|regard|chant|dans|travaill|aim|pass|trouv|donn|cherch|gagn|commenc|arriv|rest|march|rentr'.split('|');
+  var partRe=infs.join('|');
+  var weak=['chose','choses','truc','trucs','machin','super','génial','trop','vraiment','très','beaucoup'];
+  var weakMsg={chose:'Mot passe-partout : cherche un mot plus précis (objet, idée, situation…).',choses:'Mot passe-partout : cherche un mot plus précis.',truc:'Trop familier à l’écrit : préfère un mot précis.',trucs:'Trop familier à l’écrit : préfère un mot précis.',machin:'Trop familier à l’écrit.',super:'Mot vague : essaie « remarquable », « agréable », « impressionnant »…',génial:'Mot vague : essaie « formidable », « passionnant », « excellent »…',trop:'Si tu veux dire « très », écris « très » (ou un mot plus fort).',vraiment:'Souvent inutile : un verbe ou un adjectif plus fort dit la même chose.',très:'Remplace « très + adjectif » par un mot plus fort (très grand → immense).',beaucoup:'Précise : combien ? (« de nombreux », « une dizaine de »…).'};
+
+  function analyse(text){
+    var f=[],m,re;
+    function add(s,e,type,title,msg,fix){f.push({s:s,e:e,type:type,title:title,msg:msg,fix:fix||''})}
+    /* spelling list */
+    re=new RegExp(typoRe.source,'giu');while((m=re.exec(text))){var key=m[1].toLowerCase().replace(/\s+/g,' ');var fx=typos[key];if(fx)add(m.index,m.index+m[0].length,'err','Orthographe',key==='tout les'||key==='tout mes'||key==='tout ses'?'Devant un pluriel, on écrit « tous ».':'Écriture correcte :',fx)}
+    /* pleonasms */
+    pleo.forEach(function(p){re=new RegExp(L+p[0].replace(/ /g,'[ ]')+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'sty','Pléonasme',p[0]==='malgré que'?'« Malgré que » est à éviter à l’écrit soigné.':'On dit la même chose deux fois.',p[1])});
+    /* ils/elles + 3e personne du singulier */
+    re=new RegExp(L+'(ils|elles) ('+Object.keys(verbs3).join('|')+')'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','Accord sujet-verbe','Avec « '+m[1].toLowerCase()+' », le verbe se termine par -ent :',m[1].toLowerCase()+' '+verbs3[m[2].toLowerCase()]);
+    re=new RegExp(L+'tu ('+Object.keys(verbs2).join('|')+')'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','Accord sujet-verbe','Avec « tu », le verbe se termine par -s :',('tu '+verbs2[m[1].toLowerCase()]));
+    /* participe / infinitif */
+    re=new RegExp(L+'(pour|de|d’|d\'|à|sans|avant de|aller|va|vais|vont|veux|veut|peux|peut) ('+partRe+')é'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','é ou er ?','Après ce mot, le verbe reste à l’infinitif. Test : remplace par « vendre » (on dit « pour vendre »).',m[1]+' '+m[2]+'er');
+    re=new RegExp(L+'(j’ai|j\'ai|il a|elle a|on a|ils ont|elles ont|tu as|nous avons|vous avez) ('+partRe+')er'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','é ou er ?','Après « avoir », on met le participe passé. Test : remplace par « vendu » (on dit « j’ai vendu »).',m[1]+' '+m[2]+'é');
+    re=new RegExp(L+'(suis|es|est|sommes|êtes|sont|étais|était|étaient) ('+partRe+')er'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','é ou er ?','Après « être », on met le participe passé (qui s’accorde).',m[1]+' '+m[2]+'é(e)(s)');
+    re=new RegExp(L+'(je suis|j’étais|j\'étais|il est|elle est) (aller|venir|arriver|partir|rentrer|tomber)'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','Participe passé','Après « être », on met le participe passé : allé, venu, arrivé, parti, rentré, tombé.',m[1]+' '+({aller:'allé(e)',venir:'venu(e)',arriver:'arrivé(e)',partir:'parti(e)',rentrer:'rentré(e)',tomber:'tombé(e)'})[m[2].toLowerCase()]);
+    /* a / à */
+    re=new RegExp(L+'(il|elle|on|ça) à'+E,'giu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','a / à','Ici c’est le verbe avoir. Test : « il avait ».',m[1]+' a');
+    re=new RegExp(L+'(je vais|tu vas|il va|elle va|on va|nous allons|vous allez|ils vont|elles vont|je suis allé|je vais) a'+E+'(?=[ ]+(la|le|les|l’|l\'|un|une|mon|ma|mes|[A-ZÉ]))','gu');while((m=re.exec(text)))add(m.index,m.index+m[0].length,'err','a / à','Ici c’est la préposition « à » (lieu). Test : « il avait » ne marche pas.',m[1]+' à');
+    /* doubles */
+    re=/(?<![\p{L}])(\p{L}{2,})[ ]+\1(?![\p{L}])/giu;while((m=re.exec(text))){if(/^(nous|vous|bien|tout|très|peu)$/i.test(m[1]))continue;add(m.index,m.index+m[0].length,'err','Mot répété','Le mot est écrit deux fois de suite :',m[1])}
+    re=/[ ]{2,}/g;while((m=re.exec(text)))add(m.index,m.index+m[0].length,'sty','Espaces','Deux espaces d’affilée : une seule suffit.',' ');
+    re=/[ ]+([,.])(?=[ \n]|$)/g;while((m=re.exec(text)))add(m.index,m.index+m[0].length,'sty','Ponctuation','Pas d’espace avant la virgule ou le point :',m[1]);
+    re=/(\p{L})([?!:;])/gu;while((m=re.exec(text))){var nx=text.charAt(m.index+2);if(m[2]===':'&&/\d/.test(text.charAt(m.index-1)))continue;add(m.index,m.index+2,'sty','Ponctuation','En français, on met une espace avant ? ! : et ; :',m[1]+' '+m[2])}
+    re=/[,;:](?=\p{L})/gu;while((m=re.exec(text)))add(m.index,m.index+1,'sty','Ponctuation','Il faut une espace après la ponctuation.','')
+    /* majuscule en début de phrase */
+    re=/(^|[.!?…]["»”]?[ \n]+)(\p{Ll})/gu;while((m=re.exec(text)))add(m.index+m[1].length,m.index+m[1].length+1,'err','Majuscule','Une phrase commence par une majuscule :',m[2].toUpperCase());
+    /* mots passe-partout */
+    weak.forEach(function(w){re=new RegExp(L+w+E,'giu');var c=0;while((m=re.exec(text))){c++;if(c<=2)add(m.index,m.index+m[0].length,'sty','Mot à enrichir',weakMsg[w.toLowerCase()])}});
+    /* longues phrases */
+    var sre=/[^.!?…\n]+[.!?…]*/g,sents=[],ss;while((ss=sre.exec(text))){if(/\p{L}/u.test(ss[0]))sents.push({t:ss[0],i:ss.index})}
+    sents.forEach(function(s){var n=(s.t.match(/\p{L}[\p{L}’'-]*/gu)||[]).length;s.n=n;if(n>30){add(s.i,s.i+s.t.length,'sty','Phrase très longue','Cette phrase fait '+n+' mots. Coupe-la en deux avec un point : on te lira plus facilement.')}});
+    /* répétition de début de phrase */
+    var starts={};sents.forEach(function(s){var w=(s.t.trim().match(/^\p{L}+/u)||[''])[0].toLowerCase();if(w)(starts[w]=starts[w]||[]).push(s)});
+    Object.keys(starts).forEach(function(w){if(starts[w].length>=3&&w.length>1){var s0=starts[w][starts[w].length-1],st=s0.i+(s0.t.length-s0.t.trimStart().length);add(st,st+w.length,'sty','Début répété','Trois phrases commencent par « '+w+' ». Varie les débuts (Ensuite, Après, Peu à peu…).')}});
+    /* répétitions de mots */
+    var words=(text.toLowerCase().match(/\p{L}[\p{L}’'-]*/gu)||[]),cnt={};words.forEach(function(w){if(w.length>5)cnt[w]=(cnt[w]||0)+1});
+    var stop=/^(toujours|pourquoi|comment|beaucoup|pendant|maintenant|encore|aujourd|devant|parce|jamais|ensemble|quelque|cependant|plusieurs|ils|elles|avait|étaient|c’était)$/;
+    Object.keys(cnt).forEach(function(w){if(cnt[w]>=4&&!stop.test(w)){re=new RegExp(L+w+E,'giu');var k=0;while((m=re.exec(text))){k++;if(k===cnt[w])add(m.index,m.index+m[0].length,'sty','Répétition','Le mot « '+w+' » apparaît '+cnt[w]+' fois. Cherche un synonyme ou un pronom.')}}});
+    /* tri + suppression des chevauchements */
+    f.sort(function(a,b){return a.s-b.s||b.e-a.e});var out=[],end=-1;f.forEach(function(x){if(x.s>=end){out.push(x);end=x.e}});
+    return {f:out,words:words,sents:sents};
+  }
+  var traps=[
+    {w:['a','à'],t:'a / à',h:'« a » = verbe avoir (essaie « avait »). « à » = préposition (lieu, temps) : « à Paris », « à midi ».'},
+    {w:['ou','où'],t:'ou / où',h:'« ou » = « ou bien ». « où » = lieu ou moment : « où vas-tu ? ».'},
+    {w:['et','est'],t:'et / est',h:'« est » = verbe être (essaie « était »). « et » = addition.'},
+    {w:['on','ont'],t:'on / ont',h:'« ont » = verbe avoir (essaie « avaient »). « on » = « il ».'},
+    {w:['son','sont'],t:'son / sont',h:'« sont » = verbe être (essaie « étaient »). « son » = « le sien ».'},
+    {w:['ces','ses','c’est','s’est','c\'est','s\'est'],t:'ces / ses / c’est / s’est',h:'« ses » = « les siens ». « ces » = « ceux-ci ». « c’est » = « cela est ». « s’est » = « s’était ».'},
+    {w:['ce','se'],t:'ce / se',h:'« se » est devant un verbe (« se laver »). « ce » est devant un nom ou « qui » (« ce chat »).'},
+    {w:['la','là','l’a','l\'a'],t:'la / là / l’a',h:'« là » = « ici ». « l’a » = « l’avait ». « la » = article.'},
+    {w:['peu','peut'],t:'peu / peut',h:'« peut » = « pouvait ». « peu » = « pas beaucoup ».'},
+    {w:['mes','mais','met'],t:'mes / mais / met',h:'« mes » = « les miens ». « mais » = « pourtant ». « met » = « mettait ».'},
+    {w:['tout','tous','toute','toutes'],t:'tout / tous',h:'Devant un pluriel : « tous les » (le « s » se prononce parfois). « Tout le » devant un singulier.'}
+  ];
+
+  function render(text){
+    var r=analyse(text),f=r.f,i,html='',pos=0;
+    f.forEach(function(x){html+=esc(text.slice(pos,x.s))+'<mark class="'+(x.type==='err'?'err':'sty')+'" title="'+esc(x.title)+'">'+esc(text.slice(x.s,x.e))+'</mark>';pos=x.e});
+    html+=esc(text.slice(pos));$('view').innerHTML=html;
+    var nerr=f.filter(function(x){return x.type==='err'}).length,nsty=f.length-nerr;
+    var nw=r.words.length,ns=r.sents.length,avg=ns?Math.round(nw/ns*10)/10:0;
+    $('sw').textContent=nw;$('ss').textContent=ns;$('sa').textContent=avg;$('se').textContent=nerr;
+    var v=$('vd');v.className='verdict'+(nerr===0?' good':'');
+    var msg=nerr===0?'Bravo : je ne vois aucune faute évidente. ':nerr+(nerr>1?' fautes probables à corriger. ':' faute probable à corriger. ');
+    if(nsty)msg+=nsty+(nsty>1?' conseils de style.':' conseil de style.');
+    if(avg>22)msg+=' Tes phrases sont longues : coupe-en quelques-unes.';else if(avg&&avg<8&&ns>4)msg+=' Tes phrases sont très courtes : relie-en certaines avec « car », « mais », « puis ».';
+    msg+=' Je ne vois pas tout : relis-toi toujours une dernière fois à voix haute.';
+    v.textContent=msg;
+    var ul=$('fl');ul.innerHTML='';
+    if(!f.length)ul.innerHTML='<li>Rien à signaler. Essaie d’écrire un texte plus long pour que je puisse mieux t’aider.</li>';
+    f.forEach(function(x){var li=document.createElement('li'),ex=text.slice(x.s,x.e).replace(/\s+/g,' ').trim();if(ex.length>70)ex=ex.slice(0,67)+'…';
+      li.innerHTML='<span class="tag '+(x.type==='err'?'err':'sty')+'">'+(x.type==='err'?'Faute':'Style')+'</span><b>'+esc(x.title)+'</b> <q>'+esc(ex)+'</q><p>'+esc(x.msg)+(x.fix?' <b style="color:var(--ok)">'+esc(x.fix)+'</b>':'')+'</p>';ul.appendChild(li)});
+    var set={};r.words.forEach(function(w){set[w]=1});
+    var hit=traps.filter(function(t){return t.w.some(function(w){return set[w]})});
+    $('hw').innerHTML=hit.length?'<h3>Mots piégeux dans ton texte</h3><ul class="list">'+hit.map(function(t){return '<li><span class="tag tip">Astuce</span><b>'+esc(t.t)+'</b><p>'+esc(t.h)+'</p></li>'}).join('')+'</ul><p class="lead" style="margin-top:10px">Vérifie chaque fois que tu les as écrits : le coach ne peut pas deviner le sens de ta phrase.</p>':'';
+    $('out').hidden=false;
+  }
+  function counter(){var n=($('txt').value.match(/\p{L}[\p{L}’'-]*/gu)||[]).length;$('cnt').textContent=n+(n>1?' mots':' mot');try{localStorage.setItem('coach-texte',$('txt').value)}catch(e){}}
+  $('txt').addEventListener('input',counter);
+  $('go').addEventListener('click',function(){var t=$('txt').value;if(!t.trim()){$('txt').focus();return}render(t);$('out').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('clr').addEventListener('click',function(){$('txt').value='';$('out').hidden=true;counter();$('txt').focus()});
+  $('ex').addEventListener('click',function(){$('txt').value='Hier, je suis aller a la piscine avec mes amis. Ils mange des glaces et ils joue au foot. Aujourdhui je vais a l\'école , parceque il faut travailler. Mes amis son très gentils. Il a un chien qui aime mangé. C\'est super, super, super. Ensuite on rentre. Ensuite on dort. Ensuite on rêve.';counter();render($('txt').value)});
+  try{var sv=localStorage.getItem('coach-texte');if(sv){$('txt').value=sv}}catch(e){}counter();
+
+  /* ---- astuces ---- */
+  var T=[
+   ['a ou à ?','« a » est le verbe avoir ; « à » est une préposition.','Remplace par « avait ». Si ça marche : a. Sinon : à.','Il a faim (il avait faim). Je vais à Paris.'],
+   ['ou ou où ?','« ou » propose un choix ; « où » parle d’un lieu ou d’un moment.','Remplace par « ou bien ». Si ça marche : ou.','Thé ou café ? Où habites-tu ?'],
+   ['et ou est ?','« est » est le verbe être ; « et » relie deux mots.','Remplace par « était ». Si ça marche : est.','Elle est contente. Paul et Marie.'],
+   ['on ou ont ?','« ont » est le verbe avoir au pluriel ; « on » veut dire « il ».','Remplace par « avaient ». Si ça marche : ont.','Ils ont chaud. On part demain.'],
+   ['son ou sont ?','« sont » est le verbe être ; « son » est un déterminant.','Remplace par « étaient ». Si ça marche : sont.','Ils sont là. Son cartable est lourd.'],
+   ['ces, ses, c’est, s’est','Quatre mots qui se prononcent presque pareil.','« ses » → « les siens ». « ces » → « ceux-ci ». « c’est » → « cela est ». « s’est » → « s’était ».','Il range ses affaires. Ces chaussures sont neuves. C’est facile. Elle s’est levée.'],
+   ['é ou er à la fin d’un verbe','L’infinitif finit par -er ; le participe passé par -é.','Remplace par un verbe du 3e groupe : « vendre » ou « vendu ». « vendre » → -er. « vendu » → -é.','Il veut manger (vendre). Il a mangé (vendu).'],
+   ['Le verbe s’accorde avec son sujet','Cherche le sujet avec « c’est… qui ».','Ils jouent. Tu chantes. Les enfants mangent. Pose « Qui est-ce qui ? » avant le verbe.','Les élèves de ma classe jouent au foot.'],
+   ['Le participe avec être s’accorde','Avec « être », on accorde avec le sujet.','Elle est allée. Ils sont arrivés. Test : écris « Elle est allé(e) ».','Mes amies sont parties.'],
+   ['Éviter les mots passe-partout','« chose », « truc », « faire », « très ».','Cherche un mot précis : « très grand » → « immense ». « faire un gâteau » → « préparer un gâteau ».','Un film passionnant (pas « un super film »).'],
+   ['Ponctuation en français','On met une espace avant ? ! : ; et après toute la ponctuation.','Pas d’espace avant la virgule et le point.','Tu viens ? Oui, avec plaisir !'],
+   ['Un plan simple pour rédiger','Introduction – développement – conclusion.','Avant d’écrire : note 3 idées. Écris une idée par paragraphe. Relis-toi à voix haute.','Pour un récit : situation initiale, problème, solution, fin.']
+  ];
+  $('tips').innerHTML=T.map(function(t){return '<details><summary>'+esc(t[0])+'</summary><div class="in"><p>'+esc(t[1])+'</p><p class="trick"><b>Le truc :</b> '+esc(t[2])+'</p><p class="ex">'+esc(t[3])+'</p></div></details>'}).join('');
+
+  /* ---- entraînement ---- */
+  var Q=[
+   ['Il ___ un chat noir.',['a','à'],0,'Test : « il avait un chat noir » marche, donc c’est le verbe avoir : a.'],
+   ['Je vais ___ Paris demain.',['a','à'],1,'« Je vais avait Paris » ne marche pas : c’est la préposition à.'],
+   ['___ habites-tu ?',['Ou','Où'],1,'On parle d’un lieu : où.'],
+   ['Veux-tu du thé ___ du café ?',['ou','où'],0,'On peut dire « ou bien » : ou.'],
+   ['Elle ___ très contente.',['et','est'],1,'« Elle était très contente » marche : est.'],
+   ['Paul ___ Marie sont amis.',['et','est'],0,'On relie deux noms : et.'],
+   ['Il range ___ affaires dans son sac.',['ces','ses'],1,'« Il range les siennes » : ses.'],
+   ['Les enfants ___ faim.',['on','ont'],1,'« Les enfants avaient faim » marche : ont.'],
+   ['___ va jouer dehors.',['On','Ont'],0,'On peut dire « il va jouer » : on.'],
+   ['Ils ___ partis hier.',['son','sont'],1,'« Ils étaient partis » marche : sont.'],
+   ['Il prend ___ sac.',['son','sont'],0,'« Il prend le sien » : son.'],
+   ['Je veux ___ une glace.',['mangé','manger'],1,'On dit « je veux vendre », donc infinitif : manger.'],
+   ['Elle a ___ un gâteau.',['mangé','manger'],0,'On dit « elle a vendu », donc participe passé : mangé.'],
+   ['Ils ___ au foot.',['jouent','joue'],0,'Sujet pluriel « ils » : jouent.'],
+   ['Tu ___ très bien.',['chantes','chante'],0,'Avec « tu », le verbe finit par -s : chantes.'],
+   ['___ les élèves sont là.',['Tout','Tous'],1,'Devant un pluriel : tous.'],
+   ['Il peut ___ pleuvoir demain.',['peu','peut'],1,'Après « il » : « il pouvait pleuvoir » : peut.'],
+   ['Il y a ___ de monde.',['peu','peut'],0,'« Peu » = « pas beaucoup ».'],
+   ['Mets le livre ___ , sur la table.',['la','là'],1,'« Là » = « ici ».'],
+   ['___ est ma sœur.',['Se','Ce'],1,'« Ce » = « cela » devant « est » : c’est.'],
+   ['Elle ___ lave les mains.',['se','ce'],0,'Devant un verbe : se (« elle se lave »).'],
+   ['Mes amies sont ___ hier.',['arrivé','arrivées'],1,'Avec être, on accorde avec « mes amies » : arrivées.'],
+   ['Elle est ___ à l’école.',['allé','allée'],1,'Avec être, on accorde avec « elle » : allée.'],
+   ['___ coup, la lumière s’est éteinte.',['Tout à','Tout a'],0,'« Tout à coup » est une expression qui ne se sépare pas.'],
+   ['Je suis content ___ tu viennes.',['parce que','parceque'],0,'En deux mots : parce que.']
+  ];
+  var qs,qi,qsc,lock;
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function newQuiz(){qs=shuffle(Q.slice()).slice(0,10);qi=0;qsc=0;showQ()}
+  function showQ(){
+    var box=$('quiz');
+    if(qi>=qs.length){var b=0;try{b=+localStorage.getItem('coach-best')||0;if(qsc>b){b=qsc;localStorage.setItem('coach-best',b)}}catch(e){}
+      var m=qsc>=9?'Excellent, tu maîtrises les pièges !':qsc>=7?'Très bien ! Encore un peu d’entraînement.':qsc>=5?'Pas mal. Relis les astuces puis recommence.':'Courage : relis l’onglet Astuces et réessaie.';
+      box.innerHTML='<div class="q res"><div class="big">'+qsc+' / '+qs.length+'</div><p>'+m+'</p><p class="fb">Meilleur score : '+b+' / 10</p><button class="btn" id="again" type="button">Rejouer</button></div>';$('again').addEventListener('click',newQuiz);return}
+    var q=qs[qi];lock=false;
+    var opts=q[1].map(function(o,i){return {o:o,i:i}});shuffle(opts);
+    box.innerHTML='<div class="q"><p class="n">Question '+(qi+1)+' sur '+qs.length+' · Score : '+qsc+'</p><p class="s">'+esc(q[0]).replace('___','<span style="color:var(--accent)">…</span>')+'</p><div class="opts">'+opts.map(function(x){return '<button type="button" data-i="'+x.i+'">'+esc(x.o)+'</button>'}).join('')+'</div><div class="fb" id="fb" aria-live="polite"></div></div>';
+    box.querySelectorAll('.opts button').forEach(function(bt){bt.addEventListener('click',function(){
+      if(lock)return;lock=true;var ok=+bt.dataset.i===q[2];if(ok)qsc++;
+      box.querySelectorAll('.opts button').forEach(function(b2){if(+b2.dataset.i===q[2])b2.classList.add('good');else if(b2===bt)b2.classList.add('bad');b2.disabled=true});
+      $('fb').innerHTML='<b>'+(ok?'Bravo !':'Pas tout à fait.')+'</b> '+esc(q[3])+'<div style="margin-top:10px"><button class="btn" id="nx" type="button">'+(qi+1>=qs.length?'Voir mon score':'Question suivante')+'</button></div>';
+      $('nx').addEventListener('click',function(){qi++;showQ()});$('nx').focus()})});
+  }
+  window.__c={analyse:analyse,render:render};
+})();
+</script>
+</body>
+</html>
