@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Jeu de tir aux canards en vol : touche-les avant qu'ils s'échappent. Trois balles par manche, de plus en plus vite.">
+<title>Canards en vol</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: HUD strip above a wide canvas scene (sky, hills, trees, grass). Overlay card for start / between rounds / game over. */
+:root{--bg:#0e1b2b;--panel:#152a41;--ink:#eaf1f8;--muted:#9fb3c7;--line:#27425d;--accent:#f0b254;--accent-ink:#14283f;
+--display:'Bricolage Grotesque','Trebuchet MS',sans-serif;--body:'DM Sans','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.app{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:30px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+a{color:var(--muted);font-size:14px}
+.snd{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin-right:10px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:0}
+.hud small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hud b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stage{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,21,34,.62);border-radius:14px;padding:16px}
+.ov[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;text-align:center}
+.card h2{font-family:var(--display);font-weight:800;font-size:28px;margin:0 0 6px}
+.card p{margin:0 0 14px;color:var(--muted)}
+.card button{font:inherit;font-family:var(--display);font-weight:800;font-size:19px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 26px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.how{font-size:14px;color:var(--muted);margin:0}
+@media (max-width:560px){.hud{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Canards <span>en vol</span></h1><span><button type="button" id="snd" class="snd" aria-pressed="true">Son : oui</button><a href="index.html">← Retour au site</a></span></header>
+<div class="hud" aria-live="off">
+  <div><small>Score</small><b id="score">0</b></div>
+  <div><small>Manche</small><b id="round">1</b></div>
+  <div><small>Vies</small><b id="lives">♥♥♥♥♥</b></div>
+  <div><small>Balles</small><b id="ammo">● ● ●</b></div>
+</div>
+<div class="stage">
+  <canvas id="cv" width="800" height="520" aria-label="Zone de jeu"></canvas>
+  <div class="ov" id="ov"><div class="card"><h2 id="ovt">Canards en vol</h2><p id="ovp">Les canards s’envolent : touche-les avant qu’ils s’échappent. Tu as trois balles par manche.</p><button type="button" id="ovb">Jouer</button></div></div>
+</div>
+<p class="how">Clique (ou touche) un canard pour tirer. Les canards s’échappent après quelques secondes ou quand tu n’as plus de balles. Chaque canard qui s’échappe te coûte une vie. Les manches vont de plus en plus vite. Touche P pour la pause (ou touche l’écran pour reprendre).</p>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var cv=$('cv'),cx=cv.getContext('2d'),W=800,H=520,GROUND=395;
+  var score=0,best=0,round=1,lives=5,ammo=3,ducks=[],parts=[],state='ready',tRound=0,last=0,paused=false,shake=0,flash=0,msg=null,escapedNow=0,hitNow=0,speedK=1;
+  try{best=+localStorage.getItem('canards-best')||0}catch(e){}
+  var muted=false;try{muted=localStorage.getItem('canards-son')==='0'}catch(e){}
+
+  /* ---- sound ---- */
+  var AC=null,mg=null;
+  function ac(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.9;mg.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+  function noise(dur){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+  function burst(freq,type,dur,vol){var a=ac();if(!a)return;var t=a.currentTime,s=a.createBufferSource();s.buffer=noise(dur+.05);var f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;var g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(mg);s.start(t);s.stop(t+dur+.05)}
+  function tone(f0,f1,dur,vol,type,delay){var a=ac();if(!a)return;var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.02)}
+  function sShot(){burst(1800,'lowpass',.18,.6);tone(120,45,.2,.5)}
+  function sEmpty(){tone(900,700,.04,.12,'square')}
+  function sQuack(){[0,.13].forEach(function(d){var a=ac();if(!a)return;var t=a.currentTime+d,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(260,t+.1);f.type='bandpass';f.frequency.value=900;f.Q.value=3;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(f);f.connect(g);g.connect(mg);o.start(t);o.stop(t+.14)})}
+  function sFall(){tone(900,160,.9,.12,'sine')}
+  function sThud(){burst(500,'lowpass',.15,.5);tone(90,50,.15,.4)}
+  function sWin(){[523,659,784,1046].forEach(function(f,i){tone(f,f,.3,.18,'triangle',i*.11)})}
+  function sLose(){[392,370,349,311].forEach(function(f,i){tone(f,f*.97,.35,.16,'sawtooth',i*.3)})}
+  function sndLabel(){var b=$('snd');b.textContent=muted?'Son : non':'Son : oui';b.setAttribute('aria-pressed',muted?'false':'true')}
+  $('snd').addEventListener('click',function(){muted=!muted;try{localStorage.setItem('canards-son',muted?'0':'1')}catch(e){}sndLabel();if(!muted){ac();tone(660,660,.1,.15,'triangle')}});
+
+  /* ---- background (drawn once) ---- */
+  var bg=document.createElement('canvas');bg.width=W;bg.height=H;
+  (function(){var c=bg.getContext('2d'),g=c.createLinearGradient(0,0,0,GROUND);g.addColorStop(0,'#5aa9e6');g.addColorStop(1,'#bfe3f5');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,255,255,.9)';[[120,80,1],[420,55,.8],[650,110,1.2]].forEach(function(p){[[0,0,50,16],[30,-8,34,18],[-30,-4,30,14]].forEach(function(q){c.beginPath();c.ellipse(p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],q[3]*p[2],0,0,7);c.fill()})});
+    c.fillStyle='#fff4b8';c.beginPath();c.arc(690,70,34,0,7);c.fill();
+    c.fillStyle='#7fb37a';c.beginPath();c.moveTo(0,GROUND);for(var x=0;x<=W;x+=20)c.lineTo(x,GROUND-60-Math.sin(x/110)*28);c.lineTo(W,GROUND);c.fill();
+    c.fillStyle='#5f9a5c';c.beginPath();c.moveTo(0,GROUND);for(x=0;x<=W;x+=20)c.lineTo(x,GROUND-24-Math.sin(x/70+2)*16);c.lineTo(W,GROUND);c.fill();
+    [[90,GROUND-6,1],[250,GROUND-2,.8],[560,GROUND-8,1.1],[740,GROUND-4,.9]].forEach(function(p){c.fillStyle='#6b4a2b';c.fillRect(p[0]-6*p[2],p[1]-70*p[2],12*p[2],72*p[2]);c.fillStyle='#2f6f3a';[[0,-90,36],[-26,-70,26],[26,-70,26]].forEach(function(q){c.beginPath();c.arc(p[0]+q[0]*p[2],p[1]+q[1]*p[2],q[2]*p[2],0,7);c.fill()})});
+    var gg=c.createLinearGradient(0,GROUND-10,0,H);gg.addColorStop(0,'#58a04a');gg.addColorStop(1,'#2f6a2f');c.fillStyle=gg;c.fillRect(0,GROUND,W,H-GROUND);
+    c.strokeStyle='#3f8a3c';c.lineWidth=3;for(x=0;x<W;x+=9){var h=8+Math.abs(Math.sin(x*12.9))*14;c.beginPath();c.moveTo(x,GROUND+4);c.lineTo(x+3,GROUND-h+4);c.stroke()}
+  })();
+
+  /* ---- ducks ---- */
+  function newDuck(i,n){var dir=Math.random()<.5?-1:1;return{x:140+Math.random()*520,y:GROUND-20,vx:dir*(110+Math.random()*60),vy:-(90+Math.random()*50),ph:Math.random()*6,turn:.8+Math.random()*.8,st:'fly',rot:0,t:0,id:i,color:Math.random()<.5?0:1}}
+  function drawDuck(d){
+    var f=d.vx>=0?1:-1,fl=Math.sin(d.ph*12),s=1.1;
+    cx.save();cx.translate(d.x,d.y);cx.rotate(d.rot);cx.scale(f*s,s);
+    var dead=d.st==='dead'||d.st==='fall',body=d.color?'#8a6a4a':'#7a8a99',chest=d.color?'#b6834f':'#6b4a3a';
+    /* tail */ cx.fillStyle=body;cx.beginPath();cx.moveTo(-26,2);cx.lineTo(-40,-8+(dead?0:fl*2));cx.lineTo(-30,10);cx.fill();
+    /* back wing */ var wa=dead?1.2:-.9+fl*.9;cx.save();cx.translate(-6,-6);cx.rotate(wa);cx.fillStyle=d.color?'#6d543a':'#5d6b78';cx.beginPath();cx.ellipse(-8,-16,10,24,-.2,0,7);cx.fill();cx.restore();
+    /* body */ cx.fillStyle=body;cx.beginPath();cx.ellipse(-2,4,28,16,0,0,7);cx.fill();
+    cx.fillStyle=chest;cx.beginPath();cx.ellipse(12,8,15,11,.2,0,7);cx.fill();
+    /* neck ring + head */ cx.fillStyle='#fff';cx.fillRect(14,-12,9,5);cx.fillStyle='#1f7a4d';cx.beginPath();cx.arc(24,-18,10,0,7);cx.fill();
+    /* beak */ cx.fillStyle='#f2b630';cx.beginPath();cx.moveTo(32,-20);cx.lineTo(46,-16);cx.lineTo(32,-13);cx.fill();
+    /* eye */ cx.fillStyle='#fff';cx.beginPath();cx.arc(27,-21,3,0,7);cx.fill();cx.fillStyle='#111';if(dead){cx.fillRect(25,-22,4,1.5);cx.fillRect(26,-24,1.5,4)}else{cx.beginPath();cx.arc(27.6,-21,1.6,0,7);cx.fill()}
+    /* front wing */ cx.save();cx.translate(-4,-4);cx.rotate(dead?1.3:-.5+fl*1);cx.fillStyle=d.color?'#9b7a52':'#8d9cab';cx.beginPath();cx.ellipse(-6,-18,11,28,-.15,0,7);cx.fill();cx.restore();
+    cx.restore();
+  }
+  function feathers(x,y,n){for(var i=0;i<n;i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*220,vy:-Math.random()*160,r:Math.random()*6,life:1,c:Math.random()<.5?'#fff':'#c8b08a'})}
+
+  /* ---- flow ---- */
+  function hud(){$('score').textContent=score;$('round').textContent=round;$('lives').textContent=lives>0?'♥'.repeat(lives):'–';$('ammo').textContent=ammo>0?Array(ammo+1).join('● ').trim():'–'}
+  function overlay(t,p,b){$('ovt').textContent=t;$('ovp').textContent=p;$('ovb').textContent=b;$('ov').hidden=false;setTimeout(function(){$('ovb').focus()},0)}
+  function startRound(){
+    $('ov').hidden=true;ammo=3;ducks=[];parts=[];escapedNow=0;hitNow=0;speedK=1+(round-1)*.16;
+    var n=round>=5?3:2;for(var i=0;i<n;i++)ducks.push(newDuck(i,n));
+    tRound=0;state='play';sQuack();hud();msg=null;
+  }
+  function endRound(){
+    state='between';var all=hitNow===ducks.length,bonus=all?300+round*50:0;score+=bonus;lives-=escapedNow;hud();
+    if(score>best){best=score;try{localStorage.setItem('canards-best',best)}catch(e){}}
+    if(lives<=0){sLose();overlay('Partie terminée','Score : '+score+' · Manche '+round+' · Record : '+best+'.','Rejouer');state='over';return}
+    var txt=all?'Parfait ! Bonus de '+bonus+' points.':(escapedNow===1?'Un canard s’est échappé : tu perds une vie.':escapedNow+' canards se sont échappés : tu perds '+escapedNow+' vies.');
+    if(all)sWin();round++;overlay('Manche '+(round-1)+' terminée',txt+' Prochaine manche : '+round+'.','Manche suivante');
+  }
+  function shoot(px,py){
+    if(state!=='play'||paused)return;
+    if(ammo<=0){sEmpty();return}
+    ammo--;sShot();flash=.08;shake=.08;var hit=false;
+    for(var i=ducks.length-1;i>=0;i--){var d=ducks[i];if(d.st!=='fly')continue;
+      var dx=px-d.x,dy=py-d.y;if(dx*dx/(48*48)+dy*dy/(34*34)<=1){d.st='dead';d.t=0;hit=true;hitNow++;var pts=100*round;score+=pts;msg={t:'+'+pts,x:d.x,y:d.y-40,life:1};feathers(d.x,d.y,14);break}}
+    hud();
+    if(!hit&&ammo===0){tRound=Math.max(tRound,99)}
+  }
+  function update(dt){
+    if(state!=='play')return;
+    tRound+=dt;var limit=Math.max(3.2,7.5-0.45*round),active=0;
+    ducks.forEach(function(d){
+      d.ph+=dt;d.t+=dt;
+      if(d.st==='fly'){
+        active++;d.turn-=dt;
+        if(d.turn<=0){d.turn=.7+Math.random()*1.1;var sp=(130+Math.random()*70)*speedK,a=(Math.random()*1.7+.2)*(Math.random()<.5?-1:1);d.vx=Math.sign(d.vx||1)*Math.cos(a)*sp*(Math.random()<.3?-1:1);d.vy=Math.sin(a)*sp*.8}
+        if(tRound>limit){d.st='esc';d.vy=-280;d.vx=(d.vx>=0?1:-1)*240;sQuack()}
+        d.x+=d.vx*dt;d.y+=d.vy*dt;
+        if(d.x<40){d.x=40;d.vx=Math.abs(d.vx)}if(d.x>W-40){d.x=W-40;d.vx=-Math.abs(d.vx)}
+        if(d.y<50){d.y=50;d.vy=Math.abs(d.vy)}if(d.y>GROUND-40){d.y=GROUND-40;d.vy=-Math.abs(d.vy)}
+        d.rot=Math.max(-.3,Math.min(.3,d.vy/500))*(d.vx>=0?1:-1);
+      }else if(d.st==='dead'){ if(d.t>.35){d.st='fall';d.vy=0;d.t=0;sFall()} }
+      else if(d.st==='fall'){d.vy+=900*dt;d.y+=d.vy*dt;d.rot+=dt*5*(d.vx>=0?1:-1);if(d.y>GROUND+10){d.st='gone';sThud();feathers(d.x,GROUND,8);shake=.12}}
+      else if(d.st==='esc'){d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=0;if(d.y<-60||d.x<-80||d.x>W+80){d.st='left';escapedNow++}}
+    });
+    if(ducks.every(function(d){return d.st==='gone'||d.st==='left'}))endRound();
+    parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.vx*=.99;p.r+=dt*6;p.life-=dt*1.2});parts=parts.filter(function(p){return p.life>0});
+    if(msg){msg.y-=30*dt;msg.life-=dt*1.1;if(msg.life<=0)msg=null}
+    if(shake>0)shake-=dt;if(flash>0)flash-=dt;
+  }
+  function render(){
+    cx.setTransform(1,0,0,1,0,0);var sx=shake>0?(Math.random()-.5)*6:0,sy=shake>0?(Math.random()-.5)*6:0;cx.translate(sx,sy);
+    cx.drawImage(bg,0,0);
+    ducks.forEach(function(d){if(d.st!=='gone'&&d.st!=='left')drawDuck(d)});
+    /* foreground grass hides fallen ducks */ cx.fillStyle='#2f6a2f';cx.fillRect(0,GROUND+14,W,H-GROUND);
+    cx.strokeStyle='#3f8a3c';cx.lineWidth=3;for(var x=0;x<W;x+=7){var h=10+Math.abs(Math.sin(x*7.3))*14;cx.beginPath();cx.moveTo(x,GROUND+22);cx.lineTo(x+3,GROUND+14-h);cx.stroke()}
+    parts.forEach(function(p){cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-4,-1.5,8,3);cx.restore()});cx.globalAlpha=1;
+    if(msg){cx.globalAlpha=Math.max(0,msg.life);cx.fillStyle='#fff';cx.strokeStyle='#14283f';cx.lineWidth=4;cx.font='800 28px Bricolage Grotesque, sans-serif';cx.textAlign='center';cx.strokeText(msg.t,msg.x,msg.y);cx.fillText(msg.t,msg.x,msg.y);cx.globalAlpha=1}
+    if(flash>0){cx.fillStyle='rgba(255,255,255,'+(flash*5)+')';cx.fillRect(0,0,W,H)}
+    if(paused){cx.fillStyle='rgba(10,21,34,.6)';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';cx.font='800 40px Bricolage Grotesque, sans-serif';cx.textAlign='center';cx.fillText('Pause',W/2,H/2)}
+  }
+  function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);render();requestAnimationFrame(loop)}
+
+  /* ---- input ---- */
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();ac();if(paused){paused=false;return}var r=cv.getBoundingClientRect();shoot((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+  $('ovb').addEventListener('click',function(){ac();if(state==='over'){score=0;round=1;lives=5}startRound()});
+  document.addEventListener('keydown',function(e){if(e.key==='p'||e.key==='P'){if(state==='play')paused=!paused}});
+  window.addEventListener('blur',function(){if(state==='play')paused=true});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')paused=true});
+  cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+  window.__t={ducks:function(){return ducks},state:function(){return state},ammo:function(){return ammo},score:function(){return score},shoot:shoot,lives:function(){return lives},tick:function(t){tRound+=t}};
+  sndLabel();hud();overlay('Canards en vol','Les canards s’envolent : touche-les avant qu’ils s’échappent. Tu as trois balles par manche. Record : '+best+'.','Jouer');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

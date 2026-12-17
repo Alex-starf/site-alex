@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Quiz de culture générale pour les 10 ans : huit thèmes, trois niveaux, dix questions par partie.">
+<title>Quiz culture générale</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered column. Setup screen (theme chips + level) -> question screen (big question, four answers, fact after answering) -> result screen. Dark navy + amber like the rest of the site. */
+:root{--bg:#0e1b2b;--panel:#152a41;--ink:#eaf1f8;--muted:#9fb3c7;--line:#27425d;--accent:#f0b254;--accent-ink:#14283f;--ok:#7bd88f;--ok-bg:#16402c;--bad:#ff7a7a;--bad-bg:#4a2530;
+--display:'Bricolage Grotesque','Trebuchet MS',sans-serif;--body:'DM Sans','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.app{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:30px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+a{color:var(--muted);font-size:14px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:inherit;font-weight:700;font-size:15px;border-radius:999px;padding:9px 14px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.big{font:inherit;font-family:var(--display);font-weight:800;font-size:20px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:14px 24px;cursor:pointer;width:100%}
+.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:700;border-radius:999px;padding:11px 18px;cursor:pointer;font:inherit}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.cat{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.q{font-family:var(--display);font-weight:800;font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:6px 0 0;text-wrap:balance}
+.ans{display:grid;gap:10px}
+.ans button{font:inherit;font-weight:500;font-size:18px;text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.ans button:hover:not(:disabled){border-color:var(--muted)}
+.ans button b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted)}
+.ans button.ok{background:var(--ok-bg);border-color:var(--ok)}
+.ans button.bad{background:var(--bad-bg);border-color:var(--bad)}
+.ans button.gone{opacity:.25}
+.ans button:disabled{cursor:default}
+.fb{margin:0;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:16px}
+.fb strong{display:block;margin-bottom:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.stars{font-size:44px;letter-spacing:6px;text-align:center;color:var(--accent)}
+.res{text-align:center}.res .sc{font-family:var(--display);font-weight:800;font-size:56px;line-height:1}
+.res p{margin:8px 0 0}
+.list{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);display:grid;gap:4px}
+.list li.ok::before{content:"✓ ";color:var(--ok)}.list li.bad::before{content:"✗ ";color:var(--bad)}
+.snd{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin-right:10px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Quiz <span>culture</span></h1><span><button type="button" id="snd" class="snd" aria-pressed="true">Son : oui</button><a href="index.html">← Retour au site</a></span></header>
+
+<section id="setup" class="panel" style="display:grid;gap:16px">
+  <div><h2>Thème</h2><div class="chips" id="themes"></div></div>
+  <div><h2>Niveau</h2><div class="chips" id="levels"></div></div>
+  <p style="margin:0;color:var(--muted);font-size:15px" id="info"></p>
+  <button type="button" class="big" id="go">C’est parti !</button>
+</section>
+
+<section id="play" hidden style="display:grid;gap:14px">
+  <div class="top"><span id="prog">Question 1 sur 10</span><span id="pts">0 point</span></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div><span class="cat" id="cat"></span><p class="q" id="q"></p></div>
+  <div class="ans" id="ans"></div>
+  <p class="fb" id="fb" hidden role="status" aria-live="polite"></p>
+  <div class="row"><button type="button" class="sec" id="joker">Joker 50/50</button><button type="button" class="big" id="next" hidden style="width:auto">Question suivante</button></div>
+</section>
+
+<section id="end" hidden style="display:grid;gap:14px">
+  <div class="panel res"><div class="stars" id="stars" aria-hidden="true"></div><div class="sc" id="final"></div><p id="verdict"></p><p id="best" style="color:var(--muted);font-size:15px"></p></div>
+  <div class="panel"><h2>Tes réponses</h2><ul class="list" id="recap"></ul></div>
+  <div class="row"><button type="button" class="big" id="again" style="width:auto">Rejouer</button><button type="button" class="sec" id="menu">Changer de thème</button></div>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  /* Question bank: [theme, question, good answer, wrong, wrong, wrong, fun fact, level 1 easy..3 hard] */
+  var B=[
+  ["Géographie","Quelle est la capitale de l’Italie ?","Rome","Milan","Venise","Naples","Rome est surnommée la Ville éternelle.",1],
+  ["Géographie","Quel fleuve traverse Paris ?","La Seine","La Loire","Le Rhône","La Garonne","La Seine fait 777 km et se jette dans la Manche.",1],
+  ["Géographie","Quel est le plus grand océan du monde ?","L’océan Pacifique","L’océan Atlantique","L’océan Indien","L’océan Arctique","Il couvre à lui seul environ un tiers de la surface de la Terre.",1],
+  ["Géographie","Quelle mer borde le sud de la France ?","La Méditerranée","La mer du Nord","La mer Baltique","La mer Noire","Marseille et Nice sont au bord de la Méditerranée.",1],
+  ["Géographie","Dans quel pays se trouvent les pyramides de Gizeh ?","L’Égypte","Le Maroc","Le Mexique","La Grèce","La grande pyramide a plus de 4 500 ans.",1],
+  ["Géographie","Quelle est la plus haute montagne des Alpes ?","Le mont Blanc","Le mont Everest","Le Vésuve","Le Puy de Dôme","Le mont Blanc mesure environ 4 800 m.",2],
+  ["Géographie","Quel est le plus long fleuve de France ?","La Loire","La Seine","Le Rhin","La Dordogne","La Loire mesure plus de 1 000 km.",2],
+  ["Géographie","Quel est le plus grand désert chaud du monde ?","Le Sahara","Le Gobi","Le Kalahari","L’Atacama","Le Sahara est presque aussi grand que les États-Unis.",2],
+  ["Géographie","Quel est le plus grand pays du monde par sa surface ?","La Russie","Le Canada","La Chine","Les États-Unis","La Russie s’étend sur 11 fuseaux horaires.",3],
+  ["Géographie","Dans quel pays se trouve la tour de Pise ?","L’Italie","L’Espagne","La Grèce","Le Portugal","Elle penche parce que le sol sous elle est mou.",2],
+
+  ["Sciences","Quelle planète est la plus proche du Soleil ?","Mercure","Vénus","Mars","Jupiter","Sur Mercure, une année ne dure que 88 jours terrestres.",1],
+  ["Sciences","Combien y a-t-il de planètes dans le système solaire ?","8","7","9","10","Pluton n’est plus une planète : c’est une planète naine.",1],
+  ["Sciences","Quelle planète est surnommée la planète rouge ?","Mars","Saturne","Mercure","Neptune","Mars est rouge à cause de la rouille de son sol.",1],
+  ["Sciences","À quelle température l’eau gèle-t-elle ?","0 °C","10 °C","−10 °C","100 °C","L’eau bout, elle, à 100 °C.",1],
+  ["Sciences","Quelle force fait tomber les objets vers le sol ?","La gravité","Le magnétisme","Le vent","La pression","Sur la Lune, la gravité est six fois plus faible.",2],
+  ["Sciences","Quel gaz les plantes absorbent-elles pour fabriquer leur nourriture ?","Le dioxyde de carbone","L’oxygène","L’azote","L’hélium","En échange, elles rejettent de l’oxygène : c’est la photosynthèse.",2],
+  ["Sciences","Quel instrument permet d’observer les étoiles ?","Un télescope","Un microscope","Un thermomètre","Un baromètre","Le microscope, lui, sert à voir de très petites choses.",1],
+  ["Sciences","Combien de temps la Terre met-elle pour faire le tour du Soleil ?","Un an","Un mois","Un jour","Dix ans","C’est pour cela qu’on a une année bissextile tous les 4 ans.",1],
+  ["Sciences","Quel métal est liquide à température ambiante ?","Le mercure","Le fer","L’or","Le cuivre","Le mercure était utilisé dans les anciens thermomètres.",3],
+  ["Sciences","Quel est l’état de l’eau dans un glaçon ?","Solide","Liquide","Gazeux","Plasma","En fondant, un glaçon devient liquide.",1],
+
+  ["Histoire","Quel roi de France était surnommé le Roi-Soleil ?","Louis XIV","Louis XVI","Charlemagne","Henri IV","Il a fait de Versailles un immense château.",2],
+  ["Histoire","En quelle année a eu lieu la prise de la Bastille ?","1789","1515","1815","1914","Le 14 juillet est devenu la fête nationale.",2],
+  ["Histoire","Qui a construit les pyramides d’Égypte ?","Les anciens Égyptiens","Les Romains","Les Vikings","Les Gaulois","Elles servaient de tombeaux aux pharaons.",1],
+  ["Histoire","Qui était Jeanne d’Arc ?","Une héroïne qui a aidé à libérer la France","Une reine d’Angleterre","Une exploratrice","Une scientifique","Elle a libéré Orléans en 1429.",2],
+  ["Histoire","Quel empereur a été battu à Waterloo en 1815 ?","Napoléon Ier","Louis XIV","César","Charlemagne","Il est mort en exil sur l’île de Sainte-Hélène.",3],
+  ["Histoire","Comment s’appelle la période avant l’invention de l’écriture ?","La Préhistoire","L’Antiquité","Le Moyen Âge","La Renaissance","Les hommes préhistoriques dessinaient dans des grottes, comme à Lascaux.",1],
+  ["Histoire","Qui a traversé l’Atlantique en 1492 et atteint les Amériques ?","Christophe Colomb","Marco Polo","Napoléon","Vasco de Gama","Il cherchait en réalité une route vers l’Inde.",2],
+  ["Histoire","Dans quel pays sont nés les premiers Jeux olympiques ?","La Grèce","L’Italie","La France","L’Égypte","Ils avaient lieu à Olympie, il y a plus de 2 700 ans.",2],
+  ["Histoire","Comment s’appelaient les soldats de l’Empire romain ?","Des légionnaires","Des chevaliers","Des samouraïs","Des mousquetaires","Une légion comptait environ 5 000 soldats.",3],
+
+  ["Animaux","Quel est le plus grand animal terrestre ?","L’éléphant d’Afrique","La girafe","Le rhinocéros","L’ours polaire","Il peut peser plus de 6 tonnes.",1],
+  ["Animaux","Combien de pattes a une araignée ?","8","6","10","4","Les insectes, eux, ont 6 pattes.",1],
+  ["Animaux","Quel animal est le plus rapide sur terre ?","Le guépard","Le lion","Le cheval","Le loup","Il peut dépasser 100 km/h sur de courtes distances.",2],
+  ["Animaux","Comment appelle-t-on le petit de la vache ?","Le veau","Le poulain","L’agneau","Le chevreau","Le petit du cheval s’appelle le poulain.",1],
+  ["Animaux","Quel mammifère sait voler ?","La chauve-souris","L’écureuil volant","Le pingouin","L’autruche","C’est le seul mammifère capable de vol battu.",2],
+  ["Animaux","De quoi se nourrit le koala ?","De feuilles d’eucalyptus","De bambou","De poisson","De miel","Il dort jusqu’à 20 heures par jour.",2],
+  ["Animaux","Quel est le plus grand animal du monde ?","La baleine bleue","L’éléphant","Le requin-baleine","La girafe","Elle peut mesurer jusqu’à 30 mètres.",1],
+  ["Animaux","Les dauphins sont…","des mammifères","des poissons","des reptiles","des oiseaux","Comme nous, ils respirent de l’air avec des poumons.",2],
+  ["Animaux","Combien de cœurs a une pieuvre ?","3","1","2","8","Son sang est bleu !",3],
+  ["Animaux","Quel mammifère pond des œufs ?","L’ornithorynque","Le kangourou","Le hérisson","Le castor","Il vit en Australie et a un bec de canard.",3],
+
+  ["Corps humain","Quel organe pompe le sang dans notre corps ?","Le cœur","Le foie","L’estomac","Le cerveau","Le cœur bat environ 100 000 fois par jour.",1],
+  ["Corps humain","Quel organe nous permet de respirer ?","Les poumons","Les reins","Le foie","L’estomac","On a deux poumons.",1],
+  ["Corps humain","Quel est le plus grand organe du corps ?","La peau","Le foie","Le cœur","L’intestin","La peau protège notre corps des microbes.",2],
+  ["Corps humain","Combien un adulte a-t-il de dents (avec les dents de sagesse) ?","32","28","20","40","Les enfants ont 20 dents de lait.",2],
+  ["Corps humain","Combien d’os un adulte a-t-il environ ?","206","106","306","50","Un bébé en a plus : certains os se soudent en grandissant.",3],
+  ["Corps humain","Quel sens utilise-t-on avec la langue pour goûter ?","Le goût","L’odorat","Le toucher","L’ouïe","On distingue le sucré, le salé, l’acide et l’amer.",1],
+  ["Corps humain","Combien de sens a-t-on habituellement ?","5","3","4","7","La vue, l’ouïe, l’odorat, le goût et le toucher.",1],
+  ["Corps humain","Quelle vitamine le soleil nous aide-t-il à fabriquer ?","La vitamine D","La vitamine C","La vitamine A","La vitamine B","Elle aide nos os à rester solides.",3],
+
+  ["Français et livres","Qui a écrit « Le Petit Prince » ?","Antoine de Saint-Exupéry","Victor Hugo","Jules Verne","Molière","Ce livre est l’un des plus traduits au monde.",2],
+  ["Français et livres","Combien de lettres compte l’alphabet français ?","26","24","28","30","Il y a 6 voyelles : a, e, i, o, u, y.",1],
+  ["Français et livres","Quel est le pluriel de « cheval » ?","Des chevaux","Des chevals","Des chevaus","Des chevalx","Beaucoup de mots en « -al » font leur pluriel en « -aux ».",2],
+  ["Français et livres","Qui a écrit la fable « Le Corbeau et le Renard » ?","Jean de La Fontaine","Charles Perrault","Victor Hugo","Alexandre Dumas","Il a écrit plus de 240 fables.",2],
+  ["Français et livres","Qui a créé Astérix le Gaulois ?","Goscinny et Uderzo","Hergé","Peyo","Franquin","Le premier album est sorti en 1961.",2],
+  ["Français et livres","Quel personnage de conte perd une pantoufle au bal ?","Cendrillon","La Belle au bois dormant","Blanche-Neige","Raiponce","Le conte a été écrit par Charles Perrault.",1],
+  ["Français et livres","Comment appelle-t-on un mot qui a le même sens qu’un autre ?","Un synonyme","Un antonyme","Un homonyme","Un pronom","« Grand » et « immense » sont des synonymes.",2],
+  ["Français et livres","Qui a écrit les livres « Harry Potter » ?","J. K. Rowling","Roald Dahl","J. R. R. Tolkien","Jules Verne","Le premier tome est sorti en 1997.",1],
+
+  ["Sport et jeux","Combien de joueurs a une équipe de football sur le terrain ?","11","9","10","12","Le gardien de but fait partie des onze.",1],
+  ["Sport et jeux","Dans quelle ville ont eu lieu les Jeux olympiques d’été de 2024 ?","Paris","Londres","Tokyo","Rome","Paris les avait déjà organisés en 1900 et en 1924.",1],
+  ["Sport et jeux","Tous les combien d’années ont lieu les Jeux olympiques d’été ?","4 ans","2 ans","3 ans","5 ans","Les anneaux olympiques représentent les cinq continents.",1],
+  ["Sport et jeux","De quelle couleur est le maillot du leader du Tour de France ?","Jaune","Vert","Rouge","Bleu","Le maillot jaune existe depuis 1919.",1],
+  ["Sport et jeux","Quel sport pratique-t-on à Roland-Garros ?","Le tennis","Le golf","Le rugby","Le football","Le tournoi se joue sur terre battue.",1],
+  ["Sport et jeux","Combien de joueurs y a-t-il sur le terrain dans une équipe de basket ?","5","6","7","11","Un panier derrière la ligne à 3 points en vaut 3.",2],
+  ["Sport et jeux","Combien de couleurs a l’arc-en-ciel ?","7","5","6","8","Rouge, orange, jaune, vert, bleu, indigo, violet.",1],
+  ["Sport et jeux","Dans quel sport tire-t-on avec une flèche sur une cible ?","Le tir à l’arc","Le golf","Le curling","La pétanque","Le centre de la cible vaut 10 points.",1],
+
+  ["Maths","Combien font 7 × 8 ?","56","54","48","63","Astuce : 5, 6, 7, 8 donne 56 = 7 × 8.",1],
+  ["Maths","Combien de côtés a un hexagone ?","6","5","8","7","Les alvéoles des abeilles sont des hexagones.",1],
+  ["Maths","Combien de degrés mesure un angle droit ?","90","45","180","100","Un angle plat mesure 180°.",2],
+  ["Maths","Combien y a-t-il de jours en février d’une année bissextile ?","29","28","30","31","On a une année bissextile tous les quatre ans.",2],
+  ["Maths","Combien font 100 ÷ 4 ?","25","20","40","50","Diviser par 4, c’est diviser par 2 deux fois.",1],
+  ["Maths","Quel chiffre romain représente 10 ?","X","V","L","C","V vaut 5, L vaut 50 et C vaut 100.",2],
+  ["Maths","Combien y a-t-il de minutes dans une heure et demie ?","90","80","100","75","Une heure vaut 60 minutes.",1],
+  ["Maths","Quel est le nombre de faces d’un cube ?","6","4","8","12","Un dé classique est un cube.",1]
+  ];
+  var THEMES=["Tout mélangé","Géographie","Sciences","Histoire","Animaux","Corps humain","Français et livres","Sport et jeux","Maths"];
+  var LEVELS=[["Mélange",0],["Facile",1],["Moyen",2],["Difficile",3]];
+  var N=10,theme=0,level=0,qs,idx,score,streak,good,answered,jokerUsed,rec;
+  var muted=false,AC=null;
+  try{muted=localStorage.getItem('quiz-son')==='0'}catch(e){}
+
+  /* ---- sound ---- */
+  function tone(f,t0,d,v,type){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
+  function sOk(){tone(660,0,.15,.2);tone(880,.12,.25,.2)}
+  function sBad(){tone(220,0,.25,.2,'sawtooth');tone(165,.15,.3,.2,'sawtooth')}
+  function sWin(){[523,659,784,1046].forEach(function(f,i){tone(f,i*.12,.3,.2)})}
+  function sndLabel(){var b=$('snd');b.textContent=muted?'Son : non':'Son : oui';b.setAttribute('aria-pressed',muted?'false':'true')}
+  $('snd').addEventListener('click',function(){muted=!muted;try{localStorage.setItem('quiz-son',muted?'0':'1')}catch(e){}sndLabel();if(!muted)tone(660,0,.12,.15)});
+
+  /* ---- setup ---- */
+  function chips(box,list,sel,fn){box.innerHTML='';list.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=Array.isArray(x)?x[0]:x;b.setAttribute('aria-pressed',i===sel?'true':'false');b.addEventListener('click',function(){fn(i)});box.appendChild(b)})}
+  function pool(){return B.filter(function(q){return(theme===0||q[0]===THEMES[theme])&&(level===0||q[7]===LEVELS[level][1])})}
+  function setup(){chips($('themes'),THEMES,theme,function(i){theme=i;setup()});chips($('levels'),LEVELS,level,function(i){level=i;setup()});
+    var n=pool().length;$('info').textContent=n+' questions disponibles'+(n<N?' : on complète avec d’autres niveaux pour arriver à 10.':'.')+' Dix questions par partie, un joker 50/50 à utiliser une fois.'}
+  function show(id){['setup','play','end'].forEach(function(s){$(s).hidden=s!==id;if(s===id)$(s).style.display='grid'})}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function best(){try{return +localStorage.getItem('quiz-best-'+theme+'-'+level)||0}catch(e){return 0}}
+
+  /* ---- game ---- */
+  function start(){
+    var p=shuffle(pool().slice());
+    if(p.length<N){var rest=shuffle(B.filter(function(q){return p.indexOf(q)<0&&(theme===0||q[0]===THEMES[theme])}));p=p.concat(rest)}
+    if(p.length<N){var more=shuffle(B.filter(function(q){return p.indexOf(q)<0}));p=p.concat(more)}
+    qs=p.slice(0,N);idx=0;score=0;streak=0;good=0;rec=[];jokerUsed=false;show('play');ask()
+  }
+  function ask(){
+    var q=qs[idx];answered=false;
+    $('prog').textContent='Question '+(idx+1)+' sur '+N;$('pts').textContent=score+' point'+(score>1?'s':'');$('barfill').style.width=(idx/N*100)+'%';
+    $('cat').textContent=q[0];$('q').textContent=q[1];
+    var opts=shuffle([0,1,2,3].map(function(i){return{t:q[2+i],ok:i===0}})),box=$('ans');box.innerHTML='';
+    opts.forEach(function(o,i){var b=document.createElement('button');b.type='button';b.dataset.ok=o.ok?'1':'0';b.innerHTML='<b>'+(i+1)+'</b><span></span>';b.lastChild.textContent=o.t;b.addEventListener('click',function(){pick(b)});box.appendChild(b)});
+    $('fb').hidden=true;$('next').hidden=true;$('joker').hidden=false;$('joker').disabled=jokerUsed;$('joker').textContent=jokerUsed?'Joker utilisé':'Joker 50/50';
+    $('next').textContent=idx===N-1?'Voir mon résultat':'Question suivante';
+  }
+  function pick(b){
+    if(answered)return;answered=true;var q=qs[idx],ok=b.dataset.ok==='1';
+    document.querySelectorAll('#ans button').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok')});
+    if(ok){good++;streak++;var gain=10+(streak>=3?5:0);score+=gain;sOk();$('fb').innerHTML='<strong>Bravo ! +'+gain+' points'+(streak>=3?' (série de '+streak+')':'')+'</strong>'}
+    else{b.classList.add('bad');streak=0;sBad();$('fb').innerHTML='<strong>Pas tout à fait.</strong>'}
+    var f=document.createElement('span');f.textContent=q[6];$('fb').appendChild(f);$('fb').hidden=false;
+    rec.push({q:q[1],ok:ok});$('pts').textContent=score+' point'+(score>1?'s':'');$('barfill').style.width=((idx+1)/N*100)+'%';
+    $('joker').hidden=true;$('next').hidden=false;$('next').focus();
+  }
+  function joker(){
+    if(answered||jokerUsed)return;jokerUsed=true;var wrong=shuffle(Array.prototype.filter.call(document.querySelectorAll('#ans button'),function(x){return x.dataset.ok!=='1'}));
+    wrong.slice(0,2).forEach(function(x){x.disabled=true;x.classList.add('gone')});$('joker').disabled=true;$('joker').textContent='Joker utilisé';
+  }
+  function next(){if(idx<N-1){idx++;ask()}else finish()}
+  function finish(){
+    show('end');var b=best(),rec2=score>b;if(rec2){try{localStorage.setItem('quiz-best-'+theme+'-'+level,score)}catch(e){}}
+    var st=good>=9?3:good>=7?2:good>=5?1:0;$('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+    $('final').textContent=good+' / '+N;
+    $('verdict').textContent=good===N?'Parfait ! Tu es un vrai champion de la culture générale !':good>=7?'Excellent ! Tu en sais beaucoup.':good>=5?'Bien joué ! Encore une partie pour t’améliorer ?':'Courage ! Chaque partie te fait découvrir de nouvelles choses.';
+    $('best').textContent=score+' points'+(rec2?' · nouveau record pour ce choix !':' · record : '+b+' points');
+    $('recap').innerHTML='';rec.forEach(function(r){var li=document.createElement('li');li.className=r.ok?'ok':'bad';li.textContent=r.q;$('recap').appendChild(li)});
+    if(good>=5)sWin();
+  }
+  $('go').addEventListener('click',start);$('next').addEventListener('click',next);$('joker').addEventListener('click',joker);
+  $('again').addEventListener('click',start);$('menu').addEventListener('click',function(){setup();show('setup')});
+  document.addEventListener('keydown',function(e){
+    if($('play').hidden)return;var k=e.key;
+    if(k>='1'&&k<='4'&&!answered){var b=document.querySelectorAll('#ans button')[+k-1];if(b&&!b.disabled)pick(b)}
+    else if((k==='Enter'||k==='ArrowRight')&&answered&&!$('next').hidden&&document.activeElement!==$('next')){next()}
+  });
+  sndLabel();setup();show('setup');
+})();
+</script>
+</body>
+</html>
